@@ -69,8 +69,7 @@ static constexpr __host__ __device__ __forceinline__ uint32_t lop3_select(
     return sm61_lop3<LOP3_LUT_SELECT, consteval_only>(lo_val, hi_val, mask);
 }
 
-// Compute x * ((1u << shift) - 1u) == (x << shift) - x in 2 integer ALU ops (SHL + IADD),
-// preventing nvcc on sm_61 from strength-reducing * 63, * 7, * 255 into 16-bit XMAD chains.
+// Compute x * ((1u << shift) - 1u) == (x << shift) - x in 2 integer ALU ops (SHL + IADD), preventing nvcc on sm_61 from strength-reducing * 63, * 7, * 255 into 16-bit XMAD chains.
 template <uint32_t shift>
 static __device__ __forceinline__ uint32_t mul_pow2_sub1_ptx(const uint32_t x) {
 #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 500 && !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
@@ -95,9 +94,7 @@ static constexpr __host__ __device__ __forceinline__ uint32_t mul_pow2_sub1(cons
     }
 }
 
-// Convert Q3_K packed 2-bit low values (aligned at bits [1:0] per byte) and inverted
-// hmask bit (aligned at bit 2 of each byte, where 1 indicates subtracting 4) directly
-// into signed int8x4 in [-4, 3], eliminating __vsub4 / 0xFCFCFCFC compensation dp4a.
+// Convert Q3_K packed 2-bit low values (aligned at bits [1:0] per byte) and inverted hmask bit (aligned at bit 2 of each byte, where 1 indicates subtracting 4) directly into signed int8x4 in [-4, 3], eliminating __vsub4 / 0xFCFCFCFC compensation dp4a.
 template <bool consteval_only = false>
 static constexpr __host__ __device__ __forceinline__ int sm61_q3_k_s8x4(
         const uint32_t vl_shifted, const uint32_t vh_inv_shifted) {
@@ -106,8 +103,7 @@ static constexpr __host__ __device__ __forceinline__ int sm61_q3_k_s8x4(
     return static_cast<int>(lop3_and_or<0x03030303u, consteval_only>(vl_shifted, top6));
 }
 
-// Convert Q6_K / Q3_K-scale 6-bit unsigned offset values ((ql & 0x0F) | (qh & 0x30))
-// directly into signed int8x4 (q6 - 32 in [-32, 31]), eliminating __vsub4 / 0xE0E0E0E0 dp4a.
+// Convert Q6_K / Q3_K-scale 6-bit unsigned offset values ((ql & 0x0F) | (qh & 0x30)) directly into signed int8x4 (q6 - 32 in [-32, 31]), eliminating __vsub4 / 0xE0E0E0E0 dp4a.
 template <bool consteval_only = false>
 static constexpr __host__ __device__ __forceinline__ int sm61_q6_k_s8x4(
         const uint32_t ql_shifted, const uint32_t qh_shifted_left4) {
@@ -117,8 +113,7 @@ static constexpr __host__ __device__ __forceinline__ int sm61_q6_k_s8x4(
     return static_cast<int>(lop3_and_or<0x0F0F0F0Fu, consteval_only>(ql_shifted, b4_top3));
 }
 
-// Branchless sign negation for 4 packed strictly positive int8 grid values (1 <= byte <= 127),
-// such as iq3xxs_grid (bytes in [4, 62]) and iq3s_grid (bytes in [1, 15]).
+// Branchless sign negation for 4 packed strictly positive int8 grid values (1 <= byte <= 127), such as iq3xxs_grid (bytes in [4, 62]) and iq3s_grid (bytes in [1, 15]).
 // Bit k of sign_nibble (k = 0..3) negates byte k. Zero inter-byte carry because 256 - g in [129, 255].
 template <bool consteval_only = false>
 static constexpr __host__ __device__ __forceinline__ int sm61_negate_pos_s8x4_nibble(
