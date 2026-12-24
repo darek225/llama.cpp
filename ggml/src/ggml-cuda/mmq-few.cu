@@ -2398,7 +2398,7 @@ bool ggml_cuda_should_use_mmq_few(const ggml_tensor * src0, const ggml_tensor * 
         return ggml_cuda_is_aligned(src0, x_alignment) && ggml_cuda_is_aligned(src1, 16);
     }
     if (mmq_few_use_dp4a(cc)) {
-        if ((src1->type != GGML_TYPE_F32 && src1->type != GGML_TYPE_BF16) ||
+        if ((src1->type != GGML_TYPE_F32 && src1->type != GGML_TYPE_BF16) || dst->type != GGML_TYPE_F32 ||
                 ncols > MMQ_FEW_NCOLS || src0->ne[0] % QK_K != 0 ||
                 src0->nb[0] != ggml_type_size(src0->type) || src1->nb[0] != ggml_type_size(src1->type)) {
             return false;
